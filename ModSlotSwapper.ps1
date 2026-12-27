@@ -299,7 +299,7 @@ function Invoke-RedirectStandardMod {
 
     $id        = [Guid]::NewGuid().ToString('N').Substring(0, 8)
     $tempRaw   = Join-Path $env:TEMP "StdRaw_$id"
-    $linkDir   = Join-Path $env:TEMP "StdLinks_$id"
+    $linkDir   = Join-Path (Split-Path $PaksDir -Parent) "_StdLinks_$id"
     $tempLeg   = Join-Path $env:TEMP "StdLeg_$id"
     $tempStage = Join-Path $env:TEMP "StdStage_$id"
     $modBakDir = Join-Path $StdBackupRoot $ModObj.Name
