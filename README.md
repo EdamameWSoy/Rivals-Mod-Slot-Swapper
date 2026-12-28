@@ -1,16 +1,18 @@
 ## Description
-Change which skin a mod is designated to. For example, if a skin replaces the Mesh of the Malice skin, you can make it affect the Azure Shade skin instead.
+Change which skin a mod is designated to. For example, if a skin replaces the mesh of the Malice skin, you can make it affect the Azure Shade skin instead.
 
 ## Main features
 - Editing standard and [Project Galacta](https://www.nexusmods.com/marvelrivals/mods/12806) skin mods.
 - Support for multi-form heroes.
 
-## Requirements
-- [Retoc](https://github.com/trumank/retoc/releases)
+## Settings
+- **Game Paks folder** - where your game installation's paks are located. (...\MarvelGame\Marvel\Content\Paks)
+- **retoc.exe** - The path to your Retoc installation. Optional, as Rivals Retoc is included.
+- **Rivals Retoc** - The path to your Rivals Retoc installation. Optional, as Rivals Retoc is included.
+- **AES key** - The official Rivals AES key string 
 
 ## Instructions
-1. Extract the zip from [GitHub](https://github.com/EdamameWithSoySauce/Rivals-Mod-Slot-Swapper/releases) or [Nexus Mods](https://www.nexusmods.com/marvelrivals/mods/16033?tab=files).
-2. Open the correct **.bat** file.
-3. Enter **1**.
-4. Enter the index of your desired mod.
-5. Enter the index of the new skin.
+1. Open the exe and ensure the settings are correct
+2. Select a mod
+3. Select the skin to transfer the mod to.
+4. Click Swap skins
