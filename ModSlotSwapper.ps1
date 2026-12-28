@@ -41,6 +41,11 @@ if (-not $GameRoot) {
 if (-not $GameRoot) { $GameRoot = (Read-Host "Enter your Marvel Rivals install folder path (containing MarvelGame)").Trim('"').Trim() }
 if (-not (Test-Path (Join-Path $GameRoot 'MarvelGame\Marvel\Content\Paks'))) { throw "Could not locate MarvelGame\Marvel\Content\Paks under '$GameRoot'." }
 
+$RetocExe = Get-ChildItem -Path @($ScriptDir, (Split-Path $ScriptDir), 'C:\Modding', "$env:USERPROFILE\Downloads") -Recurse -Filter 'retoc.exe' -ErrorAction SilentlyContinue |
+    Select-Object -First 1 -ExpandProperty FullName
+if (-not $RetocExe -or -not (Test-Path $RetocExe)) {
+    Write-Host "`nCould not find retoc.exe automatically." -ForegroundColor Yellow
+    $RetocExe = (Read-Host "Paste the full path to retoc.exe here").Trim('"').Trim()
 $RetocExe = Join-Path $ScriptDir 'retoc.exe'
 if (-not (Test-Path $RetocExe)) {
     Write-Host "`nretoc.exe not found in script folder. Downloading latest release..." -ForegroundColor Yellow
@@ -71,6 +76,7 @@ if (-not (Test-Path $RetocExe)) {
     }
 }
 if (-not (Test-Path $RetocExe)) { throw "retoc.exe not found." }
+
 
 $PaksDir             = Join-Path $GameRoot 'MarvelGame\Marvel\Content\Paks'
 $ModsDir             = Join-Path $PaksDir '~mods'
