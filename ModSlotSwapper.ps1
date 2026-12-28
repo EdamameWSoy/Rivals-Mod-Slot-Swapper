@@ -41,11 +41,34 @@ if (-not $GameRoot) {
 if (-not $GameRoot) { $GameRoot = (Read-Host "Enter your Marvel Rivals install folder path (containing MarvelGame)").Trim('"').Trim() }
 if (-not (Test-Path (Join-Path $GameRoot 'MarvelGame\Marvel\Content\Paks'))) { throw "Could not locate MarvelGame\Marvel\Content\Paks under '$GameRoot'." }
 
-$RetocExe = Get-ChildItem -Path @($ScriptDir, (Split-Path $ScriptDir), 'C:\Modding', "$env:USERPROFILE\Downloads") -Recurse -Filter 'retoc.exe' -ErrorAction SilentlyContinue |
-    Select-Object -First 1 -ExpandProperty FullName
-if (-not $RetocExe -or -not (Test-Path $RetocExe)) {
-    Write-Host "`nCould not find retoc.exe automatically." -ForegroundColor Yellow
-    $RetocExe = (Read-Host "Paste the full path to retoc.exe here").Trim('"').Trim()
+$RetocExe = Join-Path $ScriptDir 'retoc.exe'
+if (-not (Test-Path $RetocExe)) {
+    Write-Host "`nretoc.exe not found in script folder. Downloading latest release..." -ForegroundColor Yellow
+    $zipUrl  = 'https://github.com/trumank/retoc/releases/latest/download/retoc_cli-x86_64-pc-windows-msvc.zip'
+    $shaUrl  = "$zipUrl.sha256"
+    $tmpZip  = Join-Path $env:TEMP ("retoc_" + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.zip')
+    $tmpDir  = Join-Path $env:TEMP ("retoc_" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $zipUrl -OutFile $tmpZip -UseBasicParsing
+        $shaRaw   = (Invoke-WebRequest -Uri $shaUrl -UseBasicParsing).Content
+        $shaText  = if ($shaRaw -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($shaRaw) } else { [string]$shaRaw }
+        $expected = ($shaText.Trim() -split '\s+')[0].ToLowerInvariant()
+        $actual   = (Get-FileHash -Path $tmpZip -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($expected -and $actual -ne $expected) { throw "SHA-256 mismatch for retoc zip ($actual != $expected)." }
+        Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
+        $found = Get-ChildItem -Path $tmpDir -Filter 'retoc.exe' -Recurse -File | Select-Object -First 1
+        if (-not $found) { throw "retoc.exe missing inside downloaded archive." }
+        Move-Item -Path $found.FullName -Destination $RetocExe -Force
+        Write-Host "Downloaded retoc.exe to $RetocExe" -ForegroundColor Green
+    }
+    catch {
+        Write-Host "Auto-download failed: $($_.Exception.Message)" -ForegroundColor Red
+        $RetocExe = (Read-Host "Paste the full path to retoc.exe here").Trim('"').Trim()
+    }
+    finally {
+        Remove-Item $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 if (-not (Test-Path $RetocExe)) { throw "retoc.exe not found." }
 
