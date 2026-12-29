@@ -21,7 +21,7 @@ jobs:
           ISSUE_URL: ${{ github.event.issue.html_url }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_BODY: ${{ github.event.issue.body }}
-          TAG_ID: "YOUR_TAG_ID_HERE"
+          TAG_ID: "1587410011674509418"
         run: |
           CONTENT=$(printf "**Opened by %s**\n%s\n───\n%s" "$ISSUE_AUTHOR" "$ISSUE_URL" "$ISSUE_BODY")
 
