@@ -21,15 +21,17 @@ jobs:
           ISSUE_URL: ${{ github.event.issue.html_url }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_BODY: ${{ github.event.issue.body }}
-          TAG_ID: "1587410011674509418"
+          MOD_TAG_ID: "1587410011674509418"
+          OPEN_TAG_ID: "1587443245267427328"
         run: |
           CONTENT=$(printf "**Opened by %s**\n%s\n───\n%s" "$ISSUE_AUTHOR" "$ISSUE_URL" "$ISSUE_BODY")
 
           RESPONSE=$(jq -n \
             --arg title "$ISSUE_TITLE" \
             --arg content "$CONTENT" \
-            --arg tag "$TAG_ID" \
-            '{thread_name: $title, applied_tags: [$tag], content: ($content | .[0:1900])}' | \
+            --arg mod_tag "$MOD_TAG_ID" \
+            --arg open_tag "$OPEN_TAG_ID" \
+            '{thread_name: $title, applied_tags: [$mod_tag, $open_tag], content: ($content | .[0:1900])}' | \
             curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?wait=true")
 
           THREAD_ID=$(echo "$RESPONSE" | jq -r '.channel_id // .id')
@@ -45,6 +47,8 @@ jobs:
           WEBHOOK_URL: ${{ secrets.DISCORD_ISSUES_WEBHOOK }}
           BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           ISSUE_BODY: ${{ github.event.issue.body }}
+          MOD_TAG_ID: "1587410011674509418"
+          CLOSED_TAG_ID: "1587443263999320298"
         run: |
           THREAD_ID=$(echo "$ISSUE_BODY" | grep -oP '(?<=discord_thread_id:)[0-9]+' | head -n 1)
           if [ -n "$THREAD_ID" ]; then
@@ -53,8 +57,13 @@ jobs:
 
             DISCORD_BASE="https://discord.com"
             API_PATH="/api/v10/channels/${THREAD_ID}"
-            curl -i -X PATCH "${DISCORD_BASE}${API_PATH}" \
+            PATCH_BODY=$(jq -n \
+              --arg mod_tag "$MOD_TAG_ID" \
+              --arg closed_tag "$CLOSED_TAG_ID" \
+              '{archived: true, locked: true, applied_tags: [$mod_tag, $closed_tag]}')
+
+            curl -s -X PATCH "${DISCORD_BASE}${API_PATH}" \
               -H "Authorization: Bot ${BOT_TOKEN}" \
               -H "Content-Type: application/json" \
-              -d '{"archived": true, "locked": true}'
+              -d "$PATCH_BODY"
           fi
