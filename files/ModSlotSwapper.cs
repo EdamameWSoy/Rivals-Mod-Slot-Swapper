@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Mod Slot Swapper")]
 [assembly: System.Reflection.AssemblyProduct("Mod Slot Swapper")]
-[assembly: System.Reflection.AssemblyVersion("2.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.2.1.0")]
 
 // One grid row. Galacta: one row per mod form. Standard: one row per skin a mod replaces.
 class Slot {
@@ -61,7 +61,7 @@ class App : Form {
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9.5F);
         grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-        Text = "Mod Slot Swapper"; Size = new Size(950, 620);
+        Text = "Mod Slot Swapper v" + new Version(Application.ProductVersion).ToString(3); Size = new Size(950, 620);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
         var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true };
@@ -88,7 +88,7 @@ class App : Form {
         hero.SelectedIndexChanged += (s, e) => Show_();
         filter.TextChanged += (s, e) => Show_();
         grid.SelectionChanged += (s, e) => FillTargets();
-        Shown += (s, e) => { Safe(GetRetoc); Safe(Reload); };
+        Shown += (s, e) => { Safe(GetRetoc); Safe(Reload); CheckForUpdate(); };
         Theme.Apply(this);
         ResumeLayout(false); PerformLayout();
     }
@@ -101,6 +101,97 @@ class App : Form {
         catch (Exception ex) { Log("ERROR: " + ex); MessageBox.Show(ex.Message, "Error"); status.Text = "Stopped because of an error."; }
         finally { UseWaitCursor = false; }
     }
+    // ---------- updates ----------
+    const string LatestRelease = "https://api.github.com/repos/EdamameWithSoySauce/Rivals-Mod-Slot-Swapper/releases/latest";
+
+    static System.Net.WebClient Web() {
+        // .NET 4 does not use TLS 1.2 by default, and GitHub requires it and a user agent
+        System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
+        var web = new System.Net.WebClient { Encoding = Encoding.UTF8 };
+        web.Headers.Add("User-Agent", "ModSlotSwapper");
+        return web;
+    }
+
+    // Runs in the background. Being offline or having no release only writes a log line.
+    void CheckForUpdate() {
+        var web = Web();
+        web.DownloadStringCompleted += (s, e) => {
+            try {
+                if (e.Error != null) { Log("Update check failed: " + e.Error.Message); return; }
+                var release = (Dictionary<string, object>)json.DeserializeObject(e.Result);
+                Version latest;
+                if (!Version.TryParse(release["tag_name"].ToString().TrimStart('v', 'V'), out latest) || latest <= new Version(Application.ProductVersion)) return;
+                foreach (Dictionary<string, object> asset in (IEnumerable)release["assets"]) {
+                    if (!string.Equals(asset["name"].ToString(), "ModSlotSwapper.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                    object digest; asset.TryGetValue("digest", out digest);
+                    ShowUpdate(latest.ToString(), asset["browser_download_url"].ToString(), digest as string);
+                    return;
+                }
+                Log("Update " + latest + " has no ModSlotSwapper.exe attached");
+            } catch (Exception ex) { Log("Update check failed: " + ex.Message); }
+            finally { web.Dispose(); }
+        };
+        web.DownloadStringAsync(new Uri(LatestRelease));
+    }
+
+    void ShowUpdate(string version, string url, string digest) {
+        var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+        var text = new Label { Text = "Version " + version + " is available.", AutoSize = true, Margin = new Padding(6, 10, 6, 0) };
+        Button download = null;
+        download = Button("Download update", () => DownloadUpdate(version, url, digest, text, download));
+        bar.Controls.AddRange(new Control[] { text, download });
+        Controls.Add(bar); // added last, so it sits above everything else
+        bar.BackColor = Theme.Back;
+    }
+
+    // Saved beside this app under a new name, so the backup folders are still found
+    void DownloadUpdate(string version, string url, string digest, Label text, Button button) {
+        var file = Path.Combine(Root, "ModSlotSwapper-" + version + ".exe");
+        var part = file + ".part";
+        // The window may be closed while the download is still running
+        Action<Action> ui = a => { try { if (IsHandleCreated) BeginInvoke(a); } catch (InvalidOperationException) { } };
+        button.Enabled = false;
+        text.Text = "Downloading " + version + "...";
+        System.Threading.ThreadPool.QueueUserWorkItem(state => {
+            try {
+                var request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(url);
+                request.UserAgent = "ModSlotSwapper";
+                using (var response = request.GetResponse())
+                using (var input = response.GetResponseStream())
+                using (var output = File.Create(part)) {
+                    var buffer = new byte[1 << 17];
+                    long done = 0, total = response.ContentLength; int read, shown = -1;
+                    while ((read = input.Read(buffer, 0, buffer.Length)) > 0) {
+                        output.Write(buffer, 0, read);
+                        done += read;
+                        int percent = total > 0 ? (int)(done * 100 / total) : 0;
+                        if (percent == shown) continue;
+                        shown = percent;
+                        ui(() => text.Text = "Downloading " + version + ": " + percent + "%");
+                    }
+                    if (total > 0 && done != total) throw new Exception("The download stopped early.");
+                }
+                if (digest != null && digest.StartsWith("sha256:")) {
+                    using (var sha = System.Security.Cryptography.SHA256.Create())
+                    using (var stream = File.OpenRead(part))
+                        if (!string.Equals(BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", ""), digest.Substring(7), StringComparison.OrdinalIgnoreCase))
+                            throw new Exception("The downloaded file does not match its checksum.");
+                }
+                File.Copy(part, file, true);
+                Log("Downloaded update " + version);
+                ui(() => {
+                    text.Text = "Saved " + Path.GetFileName(file) + ". Close this app and run the new one.";
+                    Process.Start("explorer.exe", "/select," + Q(file));
+                });
+            } catch (Exception ex) {
+                Log("Update download failed: " + ex);
+                ui(() => { text.Text = "Download failed. Try again."; button.Enabled = true; });
+            } finally {
+                try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        });
+    }
+
     Dictionary<string, object> Load(string name) {
         var p = Path.Combine(Data, name);
         // An empty or damaged settings or cache file is treated as missing

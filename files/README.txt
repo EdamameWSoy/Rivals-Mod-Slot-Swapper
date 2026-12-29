@@ -1,4 +1,4 @@
-MOD SLOT SWAPPER 2.0.1
+MOD SLOT SWAPPER 2.2.1
 Move your Marvel Rivals skin mods to a different skin slot.
 Works with Project Galacta mods and standard ~mods.
 
@@ -18,8 +18,9 @@ To undo, select the mod and click "Restore backup".
 
 REQUIREMENTS
 - Windows 10 or 11.
-- No internet needed. retoc and the Rivals build of retoc are built into the
-  app, which unpacks them into a "Tools" folder.
+- No internet needed to swap. retoc and the Rivals build of retoc are built
+  into the app, which unpacks them into a "Tools" folder. When online, the app
+  checks GitHub for a newer version at startup.
 - Standard mods: the game must be on an NTFS drive.
 - Project Galacta mods: open Project Galacta Companion and click
   "Write to game" first.
