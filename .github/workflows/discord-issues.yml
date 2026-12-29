@@ -51,7 +51,7 @@ jobs:
             jq -n '{content: "✅ **This issue has been closed on GitHub.**"}' | \
               curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?thread_id=${THREAD_ID}"
 
-            curl -s -X PATCH "https://discord.com{THREAD_ID}" \
+            curl -s -X PATCH "https://discord.com/api/v10/channels" \
               -H "Authorization: Bot ${BOT_TOKEN}" \
               -H "Content-Type: application/json" \
               -d '{"archived": true, "locked": true}'
