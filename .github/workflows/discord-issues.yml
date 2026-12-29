@@ -22,9 +22,11 @@ jobs:
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
+          CONTENT=$(printf "**Opened by %s**\n%s\n\n%s" "$ISSUE_AUTHOR" "$ISSUE_URL" "$ISSUE_BODY")
+
           RESPONSE=$(jq -n \
             --arg title "[$REPO] #$ISSUE_NUMBER: $ISSUE_TITLE" \
-            --arg content "**Opened by $ISSUE_AUTHOR**\n$ISSUE_URL\n\n$ISSUE_BODY" \
+            --arg content "$CONTENT" \
             '{thread_name: $title, content: ($content | .[0:1900])}' | \
             curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?wait=true")
 
