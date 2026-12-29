@@ -26,7 +26,7 @@ jobs:
           DESCRIPTION=$(printf "%s\n\n### Direct Downloads\n%s" "$RELEASE_BODY" "$DOWNLOADS")
 
           jq -n \
-            --arg title "🚀 $REPO_NAME — $RELEASE_NAME" \
+            --arg title "$REPO_NAME — $RELEASE_NAME" \
             --arg url "$RELEASE_URL" \
             --arg desc "$DESCRIPTION" \
             '{
