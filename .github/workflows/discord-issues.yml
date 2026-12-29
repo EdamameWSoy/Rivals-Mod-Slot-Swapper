@@ -50,8 +50,11 @@ jobs:
           if [ -n "$THREAD_ID" ]; then
             jq -n '{content: "✅ **This issue has been closed on GitHub.**"}' | \
               curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?thread_id=${THREAD_ID}"
-         curl -i -X PATCH "https://discord.com/api/v10/channels" \
-           -H "Authorization: Bot ${BOT_TOKEN}" \
-           -H "Content-Type: application/json" \
-           -d '{"archived": true, "locked": true}'
-       fi
+
+            DISCORD_BASE="https://discord.com"
+            API_PATH="/api/v10/channels/${THREAD_ID}"
+            curl -i -X PATCH "${DISCORD_BASE}${API_PATH}" \
+              -H "Authorization: Bot ${BOT_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d '{"archived": true, "locked": true}'
+          fi
