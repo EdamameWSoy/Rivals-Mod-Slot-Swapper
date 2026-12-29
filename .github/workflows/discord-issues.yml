@@ -39,14 +39,20 @@ jobs:
           <!-- discord_thread_id:${THREAD_ID} -->"
           gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --body "$NEW_BODY"
 
-      - name: Notify Forum Post on Close
+      - name: Close and Lock Forum Post
         if: github.event.action == 'closed'
         env:
           WEBHOOK_URL: ${{ secrets.DISCORD_ISSUES_WEBHOOK }}
+          BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           THREAD_ID=$(echo "$ISSUE_BODY" | grep -oP '(?<=discord_thread_id:)[0-9]+' | head -n 1)
           if [ -n "$THREAD_ID" ]; then
             jq -n '{content: "✅ **This issue has been closed on GitHub.**"}' | \
               curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?thread_id=${THREAD_ID}"
+
+            curl -s -X PATCH "https://discord.com{THREAD_ID}" \
+              -H "Authorization: Bot ${BOT_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d '{"archived": true, "locked": true}'
           fi
