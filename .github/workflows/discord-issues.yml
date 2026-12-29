@@ -21,13 +21,15 @@ jobs:
           ISSUE_URL: ${{ github.event.issue.html_url }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
           ISSUE_BODY: ${{ github.event.issue.body }}
+          TAG_ID: "YOUR_TAG_ID_HERE"
         run: |
-          CONTENT=$(printf "**Opened by %s**\n%s\n\n%s" "$ISSUE_AUTHOR" "$ISSUE_URL" "$ISSUE_BODY")
+          CONTENT=$(printf "**Opened by %s**\n%s\n───\n%s" "$ISSUE_AUTHOR" "$ISSUE_URL" "$ISSUE_BODY")
 
           RESPONSE=$(jq -n \
-            --arg title "[$REPO] #$ISSUE_NUMBER: $ISSUE_TITLE" \
+            --arg title "$ISSUE_TITLE" \
             --arg content "$CONTENT" \
-            '{thread_name: $title, content: ($content | .[0:1900])}' | \
+            --arg tag "$TAG_ID" \
+            '{thread_name: $title, applied_tags: [$tag], content: ($content | .[0:1900])}' | \
             curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?wait=true")
 
           THREAD_ID=$(echo "$RESPONSE" | jq -r '.channel_id // .id')
