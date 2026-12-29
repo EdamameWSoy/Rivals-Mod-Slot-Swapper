@@ -2,7 +2,7 @@
 Change which skin slot a mod uses. For example, if a mod replaces the mesh of the Malice skin, you can move it to the Azure Shade skin instead.
 
 ## Main features
-- Works with standard `~mods` and [Project Galacta](https://www.nexusmods.com/marvelrivals/mods/12806) skin mods.
+- Works with standard skin mods and [Project Galacta](https://www.nexusmods.com/marvelrivals/mods/12806) skin mods.
 - Supports multi-form heroes.
 - Restore a mod to its original files from a backup.
 - Checks for new versions at startup and can download them.
