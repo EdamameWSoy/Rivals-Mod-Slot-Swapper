@@ -1,0 +1,48 @@
+name: Sync GitHub Issues to Discord Forum
+on:
+  issues:
+    types: [opened, closed]
+
+permissions:
+  issues: write
+
+jobs:
+  handle-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Forum Post on Open
+        if: github.event.action == 'opened'
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_ISSUES_WEBHOOK }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          RESPONSE=$(jq -n \
+            --arg title "[$REPO] #$ISSUE_NUMBER: $ISSUE_TITLE" \
+            --arg content "**Opened by $ISSUE_AUTHOR**\n$ISSUE_URL\n\n$ISSUE_BODY" \
+            '{thread_name: $title, content: ($content | .[0:1900])}' | \
+            curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?wait=true")
+
+          THREAD_ID=$(echo "$RESPONSE" | jq -r '.channel_id // .id')
+          
+          NEW_BODY="${ISSUE_BODY}
+
+          <!-- discord_thread_id:${THREAD_ID} -->"
+          gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --body "$NEW_BODY"
+
+      - name: Notify Forum Post on Close
+        if: github.event.action == 'closed'
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_ISSUES_WEBHOOK }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          THREAD_ID=$(echo "$ISSUE_BODY" | grep -oP '(?<=discord_thread_id:)[0-9]+' | head -n 1)
+          if [ -n "$THREAD_ID" ]; then
+            jq -n '{content: "✅ **This issue has been closed on GitHub.**"}' | \
+              curl -s -H "Content-Type: application/json" -d @- "${WEBHOOK_URL}?thread_id=${THREAD_ID}"
+          fi
