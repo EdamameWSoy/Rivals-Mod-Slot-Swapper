@@ -1,18 +1,34 @@
 ## Description
-Change which skin a mod is designated to. For example, if a skin replaces the mesh of the Malice skin, you can make it affect the Azure Shade skin instead.
+Change which skin slot a mod uses. For example, if a mod replaces the mesh of the Malice skin, you can move it to the Azure Shade skin instead.
 
 ## Main features
-- Editing standard and [Project Galacta](https://www.nexusmods.com/marvelrivals/mods/12806) skin mods.
-- Support for multi-form heroes.
+- Works with standard `~mods` and [Project Galacta](https://www.nexusmods.com/marvelrivals/mods/12806) skin mods.
+- Supports multi-form heroes.
+- Restore a mod to its original files from a backup.
+- Checks for new versions at startup and can download them.
+- Everything needed is built into the exe.
+
+## Requirements
+- Windows 10 or 11.
+- For standard mods, the game must be on an NTFS drive.
+- For Project Galacta mods, click **Write to game** in Project Galacta Companion first.
 
 ## Settings
-- **Game Paks folder** - where your game installation's paks are located. (...\MarvelGame\Marvel\Content\Paks)
-- **retoc.exe** - The path to your Retoc installation. Optional, as Rivals Retoc is included.
-- **Rivals Retoc** - The path to your Rivals Retoc installation. Optional, as Rivals Retoc is included.
-- **AES key** - The official Rivals AES key string 
+- **Game Paks folder**: where your game's paks are (`...\MarvelGame\Marvel\Content\Paks`).
+- **retoc.exe (optional)**: path to your own retoc. A copy is included.
+- **Rivals retoc (optional)**: path to your own Rivals retoc. A copy is included.
+- **AES key**: the Marvel Rivals AES key.
 
 ## Instructions
-1. Open the exe and ensure the settings are correct
-2. Select a mod
-3. Select the skin to transfer the mod to.
-4. Click Swap skins
+1. Close Marvel Rivals.
+2. Open the exe and check that the settings are correct.
+3. Choose **Project Galacta** or **Standard ~mods**.
+4. Select a mod.
+5. Pick a skin under **New skin** (or type a skin ID), then click **Set skin**.
+6. Click **Swap skins**.
+
+To undo a swap, select the mod and click **Restore backup**.
+
+**Update portrait** applies to Project Galacta mods only.
+
+Backups are stored in `pg_backups` and `standard_backups` next to the exe. Keep these folders if you move the app.
