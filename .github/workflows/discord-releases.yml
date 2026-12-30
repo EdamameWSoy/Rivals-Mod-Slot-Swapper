@@ -15,7 +15,8 @@ jobs:
           RELEASE_URL: ${{ github.event.release.html_url }}
           RELEASE_BODY: ${{ github.event.release.body }}
           ASSETS_JSON: ${{ toJson(github.event.release.assets) }}
-          REPO_NAME: ${{ github.event.repository.name }}
+          REPO_NAME: ${{ github.repository }}
+          ROLE_ID: "1587459452905332866"
         run: |
           DOWNLOADS=$(echo "$ASSETS_JSON" | jq -r '.[] | "• [\(.name)](\(.browser_download_url)) (\((.size / 1048576 * 100 | round) / 100) MB)"')
 
@@ -26,10 +27,16 @@ jobs:
           DESCRIPTION=$(printf "%s\n\n### Direct Downloads\n%s" "$RELEASE_BODY" "$DOWNLOADS")
 
           jq -n \
-            --arg title "$REPO_NAME — $RELEASE_NAME" \
+            --arg content "<@&$ROLE_ID>" \
+            --arg role_id "$ROLE_ID" \
+            --arg title "${REPO_NAME#*/} — $RELEASE_NAME" \
             --arg url "$RELEASE_URL" \
             --arg desc "$DESCRIPTION" \
             '{
+              content: $content,
+              allowed_mentions: {
+                roles: [$role_id]
+              },
               embeds: [{
                 title: $title,
                 url: $url,
