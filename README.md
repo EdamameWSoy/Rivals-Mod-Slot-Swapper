@@ -1,5 +1,6 @@
 ## Description
 Change which skin slot a mod uses. For example, if a mod replaces the mesh of the Malice skin, you can move it to the Azure Shade skin instead.
+
 https://discord.gg/AEGtSHVug
 
 ## Main features
