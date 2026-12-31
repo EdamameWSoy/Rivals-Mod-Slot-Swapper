@@ -12,8 +12,6 @@ https://discord.gg/AEGtSHVug
 
 ## Requirements
 - Windows 10 or 11.
-- For standard mods, the game must be on an NTFS drive.
-- For Project Galacta mods, click **Write to game** in Project Galacta Companion first.
 
 ## Settings
 - **Game Paks folder**: where your game's paks are (`...\MarvelGame\Marvel\Content\Paks`).
